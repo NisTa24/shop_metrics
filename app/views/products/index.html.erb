@@ -29,7 +29,7 @@
         <td><%= product.stock_quantity %></td>
         <td>
           <% avg = product.reviews.map(&:rating).sum.to_f / [product.reviews.size, 1].max %>
-          <span class="rating"><%= raw("&#9733;" * avg.round) %></span>
+          <span class="rating"><%= raw("&#9733;" * avg.round(1)) %></span>
           (<%= avg.round(1) %>)
         </td>
         <td><%= product.reviews.size %></td>
