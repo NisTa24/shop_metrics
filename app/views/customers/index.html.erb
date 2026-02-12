@@ -1,0 +1,33 @@
+<h1>Customers</h1>
+
+<%= form_tag customers_path, method: :get, class: "search-form" do %>
+  <%= text_field_tag :search, params[:search], placeholder: "Search by name or email..." %>
+  <%= select_tag :sort, options_for_select([["Name", "name"], ["Spending", "spending"], ["Orders", "orders"], ["Most Recent", "recent"]], params[:sort]) %>
+  <button type="submit">Filter</button>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Location</th>
+      <th>Orders</th>
+      <th>Total Spent</th>
+      <th>Joined</th>
+    </tr>
+  </thead>
+  <tbody>
+    <%# UNOPTIMIZED: N+1 for orders and order_items on every customer row %>
+    <% @customers.each do |customer| %>
+      <tr>
+        <td><a href="/customers/<%= customer.id %>"><%= customer.name %></a></td>
+        <td><%= customer.email %></td>
+        <td><%= [customer.city, customer.state, customer.country].compact.join(", ") %></td>
+        <td><%= customer.orders.count %></td>
+        <td>$<%= number_with_delimiter(customer.orders.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
+        <td><%= customer.joined_at.strftime("%b %d, %Y") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

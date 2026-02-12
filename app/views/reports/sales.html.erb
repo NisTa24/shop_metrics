@@ -1,0 +1,37 @@
+<h1>Sales Report</h1>
+<p><a href="/reports">&larr; Back to Reports</a></p>
+
+<div class="section">
+  <h2>Daily Sales (Last 30 Days)</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead>
+    <tbody>
+      <% @daily_sales.each do |date, stats| %>
+        <tr>
+          <td><%= date %></td>
+          <td><%= stats[:count] %></td>
+          <td>$<%= number_with_delimiter(stats[:revenue].round(2)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Top 20 Products by Revenue</h2>
+  <table>
+    <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+    <tbody>
+      <%# UNOPTIMIZED: N+1 on category for each product %>
+      <% @top_selling.each_with_index do |entry, i| %>
+        <tr>
+          <td><%= i + 1 %></td>
+          <td><a href="/products/<%= entry[:product].id %>"><%= entry[:product].name %></a></td>
+          <td><%= entry[:product].category.name %></td>
+          <td><%= entry[:quantity] %></td>
+          <td>$<%= number_with_delimiter(entry[:revenue].round(2)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

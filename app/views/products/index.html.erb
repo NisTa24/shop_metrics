@@ -1,0 +1,40 @@
+<h1>Products</h1>
+
+<%= form_tag products_path, method: :get, class: "search-form" do %>
+  <%= text_field_tag :search, params[:search], placeholder: "Search products..." %>
+  <%= select_tag :category_id, options_from_collection_for_select(@categories, :id, :name, params[:category_id]), include_blank: "All Categories" %>
+  <%= select_tag :sort, options_for_select([["Name", "name"], ["Price: Low to High", "price_asc"], ["Price: High to Low", "price_desc"], ["Rating", "rating"], ["Popularity", "popularity"]], params[:sort]) %>
+  <button type="submit">Filter</button>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Category</th>
+      <th>Price</th>
+      <th>Stock</th>
+      <th>Avg Rating</th>
+      <th>Reviews</th>
+      <th>Tags</th>
+    </tr>
+  </thead>
+  <tbody>
+    <%# UNOPTIMIZED: N+1 queries for category, reviews, and tags on EVERY row %>
+    <% @products.each do |product| %>
+      <tr>
+        <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>
+        <td><%= product.category.name %></td>
+        <td>$<%= number_with_delimiter(product.price.round(2)) %></td>
+        <td><%= product.stock_quantity %></td>
+        <td>
+          <% avg = product.reviews.map(&:rating).sum.to_f / [product.reviews.size, 1].max %>
+          <span class="rating"><%= "&#9733;" * avg.round %></span>
+          (<%= avg.round(1) %>)
+        </td>
+        <td><%= product.reviews.size %></td>
+        <td><%= product.tags.map(&:name).join(", ") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

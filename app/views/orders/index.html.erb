@@ -1,0 +1,35 @@
+<h1>Orders</h1>
+
+<%= form_tag orders_path, method: :get, class: "search-form" do %>
+  <%= select_tag :status, options_for_select([["All Statuses", ""], ["Pending", "pending"], ["Processing", "processing"], ["Shipped", "shipped"], ["Delivered", "delivered"], ["Cancelled", "cancelled"]], params[:status]) %>
+  <%= date_field_tag :start_date, params[:start_date] %>
+  <%= date_field_tag :end_date, params[:end_date] %>
+  <%= select_tag :sort, options_for_select([["Date (Newest)", "date"], ["Total (Highest)", "total"]], params[:sort]) %>
+  <button type="submit">Filter</button>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Order</th>
+      <th>Customer</th>
+      <th>Status</th>
+      <th>Items</th>
+      <th>Total</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    <%# UNOPTIMIZED: N+1 on customer and order_items for every order %>
+    <% @orders.each do |order| %>
+      <tr>
+        <td><a href="/orders/<%= order.id %>">#<%= order.id %></a></td>
+        <td><a href="/customers/<%= order.customer_id %>"><%= order.customer.name %></a></td>
+        <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+        <td><%= order.order_items.sum(&:quantity) %></td>
+        <td>$<%= number_with_delimiter(order.order_items.sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
+        <td><%= order.ordered_at.strftime("%b %d, %Y") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

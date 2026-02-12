@@ -1,0 +1,56 @@
+<h1><%= @customer.name %></h1>
+<p><%= @customer.email %> &middot; <%= [@customer.city, @customer.state, @customer.country].compact.join(", ") %> &middot; Joined <%= @customer.joined_at.strftime("%b %d, %Y") %></p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Total Spent</div>
+    <div class="value">$<%= number_with_delimiter(@total_spent.round(2)) %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Total Orders</div>
+    <div class="value"><%= @total_orders %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Avg Order Value</div>
+    <div class="value">$<%= number_with_delimiter(@average_order_value.round(2)) %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Reviews Written</div>
+    <div class="value"><%= @reviews.size %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Favorite Category</div>
+    <div class="value" style="font-size: 1.2rem;"><%= @favorite_category %></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Monthly Spending</h2>
+  <table>
+    <thead><tr><th>Month</th><th>Amount</th></tr></thead>
+    <tbody>
+      <% @monthly_spending.each do |month, amount| %>
+        <tr><td><%= month %></td><td>$<%= number_with_delimiter(amount.round(2)) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Order History</h2>
+  <table>
+    <thead><tr><th>Order</th><th>Status</th><th>Date</th><th>Items</th><th>Total</th></tr></thead>
+    <tbody>
+      <%# UNOPTIMIZED: N+1 on order_items and product for each order %>
+      <% @orders.each do |order| %>
+        <tr>
+          <td><a href="/orders/<%= order.id %>">#<%= order.id %></a></td>
+          <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+          <td><%= order.ordered_at.strftime("%b %d, %Y") %></td>
+          <td><%= order.order_items.sum(&:quantity) %></td>
+          <td>$<%= number_with_delimiter(order.order_items.sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

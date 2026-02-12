@@ -1,0 +1,38 @@
+<h1>Order #<%= @order.id %></h1>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Customer</div>
+    <div class="value" style="font-size: 1.2rem;"><a href="/customers/<%= @customer.id %>"><%= @customer.name %></a></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Status</div>
+    <div class="value" style="font-size: 1.2rem;"><span class="badge badge-<%= @order.status %>"><%= @order.status %></span></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Order Date</div>
+    <div class="value" style="font-size: 1.2rem;"><%= @order.ordered_at.strftime("%b %d, %Y") %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Order Total</div>
+    <div class="value">$<%= number_with_delimiter(@order_total.round(2)) %></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Order Items</h2>
+  <table>
+    <thead><tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Subtotal</th></tr></thead>
+    <tbody>
+      <%# UNOPTIMIZED: N+1 on product for each order item %>
+      <% @order_items.each do |item| %>
+        <tr>
+          <td><a href="/products/<%= item.product_id %>"><%= item.product.name %></a></td>
+          <td>$<%= number_with_delimiter(item.unit_price.round(2)) %></td>
+          <td><%= item.quantity %></td>
+          <td>$<%= number_with_delimiter((item.quantity * item.unit_price).round(2)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

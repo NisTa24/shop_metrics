@@ -1,0 +1,40 @@
+<h1><%= @category.name %></h1>
+<p><%= @category.description %></p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Total Products</div>
+    <div class="value"><%= @total_products %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Total Revenue</div>
+    <div class="value">$<%= number_with_delimiter(@total_revenue.round(2)) %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Avg Price</div>
+    <div class="value">$<%= number_with_delimiter(@average_price.round(2)) %></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Avg Rating</div>
+    <div class="value"><%= @average_rating.round(1) %> <span class="rating">&#9733;</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Products</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Sold</th><th>Rating</th></tr></thead>
+    <tbody>
+      <%# UNOPTIMIZED: N+1 on order_items and reviews for each product %>
+      <% @products.each do |product| %>
+        <tr>
+          <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>
+          <td>$<%= number_with_delimiter(product.price.round(2)) %></td>
+          <td><%= product.stock_quantity %></td>
+          <td><%= product.order_items.sum(&:quantity) %></td>
+          <td><%= (product.reviews.map(&:rating).sum.to_f / [product.reviews.size, 1].max).round(1) %> <span class="rating">&#9733;</span></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
