@@ -41,7 +41,7 @@
       <% @reviews.each do |review| %>
         <tr>
           <td><a href="/customers/<%= review.customer_id %>"><%= review.customer.name %></a></td>
-          <td><span class="rating"><%= "&#9733;" * review.rating %></span></td>
+          <td><span class="rating"><%= "★" * review.rating %></span></td>
           <td><%= review.comment %></td>
           <td><%= review.created_at.strftime("%b %d, %Y") %></td>
         </tr>
