@@ -42,19 +42,19 @@ class ProductsController < ApplicationController
     @product = Product.find(params[:id])
 
     # --- UNOPTIMIZED: separate queries for each piece of data ---
-    @category = Category.find(@product.category_id)
-    @reviews = Review.where(product_id: @product.id).order(created_at: :desc)
-    @tags = @product.product_tags.map { |pt| Tag.find(pt.tag_id) }
+    @category = @product.category
+    @reviews = @product.reviews.includes([ :customer ]).order(created_at: :desc)
+    @tags = @product.tags
 
     # --- UNOPTIMIZED: calculates stats in Ruby ---
-    @average_rating = @reviews.map(&:rating).sum.to_f / [ @reviews.size, 1 ].max
-    @total_sold = OrderItem.where(product_id: @product.id).map(&:quantity).sum
-    @total_revenue = OrderItem.where(product_id: @product.id).map { |item| item.quantity * item.unit_price }.sum
+    @average_rating = @reviews.average(:rating)
+    @total_sold = OrderItem.where(product_id: @product.id).sum(:quantity)
+    @total_revenue = OrderItem.where(product_id: @product.id).sum("quantity * unit_price")
 
     # --- UNOPTIMIZED: N+1 loading customer for each review ---
     # (done in the view when accessing review.customer)
 
     # --- UNOPTIMIZED: related products loaded via Ruby ---
-    @related_products = Product.where(category_id: @product.category_id).reject { |p| p.id == @product.id }.first(5)
+    @related_products = @category.products.where.not(id: @product.id).includes([ :reviews ]).limit(5)
   end
 end
