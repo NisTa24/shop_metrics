@@ -8,12 +8,17 @@ class CategoriesController < ApplicationController
     @category = Category.find(params[:id])
 
     # --- UNOPTIMIZED: N+1 loading products with their reviews and order_items ---
-    @products = Product.where(category_id: @category.id)
+    @products = @category.products.includes([ :reviews, :order_items ])
 
     # --- UNOPTIMIZED: category stats computed in Ruby ---
     @total_products = @products.count
-    @total_revenue = @products.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }
-    @average_price = @products.map(&:price).sum / [ @total_products, 1 ].max
-    @average_rating = @products.flat_map(&:reviews).map(&:rating).sum.to_f / [ @products.flat_map(&:reviews).size, 1 ].max
+    @total_revenue = OrderItem.joins(:product)
+                              .where(products: { category_id: @category.id })
+                              .sum("order_items.quantity * order_items.unit_price")
+
+    @average_price = @category.products.average(:price)
+    @average_rating = Review.joins(:product)
+                            .where(products: { category_id: @category.id })
+                            .average("reviews.rating")
   end
 end
