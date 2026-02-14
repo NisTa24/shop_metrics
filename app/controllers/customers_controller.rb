@@ -1,14 +1,12 @@
 class CustomersController < ApplicationController
   def index
     # --- UNOPTIMIZED: loads all customers, then computes stats in Ruby with N+1 ---
-    @customers = Customer.all.order(:name)
+    @customers = Customer.includes([ :orders ]).order(:name)
 
     # --- UNOPTIMIZED: search in Ruby ---
     if params[:search].present?
       search_term = params[:search].downcase
-      @customers = @customers.select { |c|
-        c.name.downcase.include?(search_term) || c.email.downcase.include?(search_term)
-      }
+      @customers = @customers.where("LOWER(name) LIKE ?", "%#{search_term}%")
     end
 
     # --- UNOPTIMIZED: sorting by computed values in Ruby with N+1 ---
