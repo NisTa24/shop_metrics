@@ -26,10 +26,10 @@
       <% @top_selling.each_with_index do |entry, i| %>
         <tr>
           <td><%= i + 1 %></td>
-          <td><a href="/products/<%= entry[:product].id %>"><%= entry[:product].name %></a></td>
-          <td><%= entry[:product].category.name %></td>
-          <td><%= entry[:quantity] %></td>
-          <td>$<%= number_with_delimiter(entry[:revenue].round(2)) %></td>
+          <td><a href="/products/<%= entry.id %>"><%= entry.name %></a></td>
+          <td><%= entry.category.name %></td>
+          <td><%= entry.quantity %></td>
+          <td>$<%= number_with_delimiter(entry.revenue.round(2)) %></td>
         </tr>
       <% end %>
     </tbody>

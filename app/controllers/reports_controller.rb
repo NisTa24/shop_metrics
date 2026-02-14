@@ -24,11 +24,16 @@ class ReportsController < ApplicationController
                         )
 
     # --- UNOPTIMIZED: top selling products computed in Ruby with N+1 ---
-    @top_selling = Product.includes([ :order_items, :category ]).map { |product|
-      quantity = product.order_items.sum(&:quantity)
-      revenue = product.order_items.sum { |item| item.quantity * item.unit_price }
-      { product: product, quantity: quantity, revenue: revenue }
-    }.sort_by { |entry| -entry[:revenue] }.first(20)
+    @top_selling = Product.joins(:order_items)
+                          .includes([ :category ])
+                          .select(
+                            "products.*",
+                            "SUM(order_items.quantity) AS quantity",
+                            "SUM(order_items.quantity * order_items.unit_price) AS revenue"
+                          )
+                          .group("products.id")
+                          .order("revenue DESC")
+                          .limit(20)
   end
 
   def customers
