@@ -12,13 +12,30 @@ class CustomersController < ApplicationController
     # --- UNOPTIMIZED: sorting by computed values in Ruby with N+1 ---
     case params[:sort]
     when "spending"
-      @customers = @customers.sort_by { |c|
-        c.orders.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }
-      }.reverse
+      # This query is equilvalent to:
+      # SELECT customers.*, (
+      #   SELECT SUM(order_items.quantity * order_items.unit_price)
+      #   FROM orders
+      #   INNER JOIN order_items ON order_items.order_id = orders.id
+      #   WHERE orders.customer_id = customers.id
+      # ) AS total_spending
+      # FROM customers;
+      #
+      # Couldn't come up with a simpler solution
+      @customers = @customers.reorder(nil)
+                             .select(
+                              "customers.*, (
+                                SELECT SUM(order_items.quantity * order_items.unit_price)
+                                FROM orders
+                                INNER JOIN order_items ON order_items.order_id = orders.id
+                                WHERE orders.customer_id = customers.id
+                              ) AS total_spending"
+                             )
+                             .order("total_spending DESC NULLS LAST")
     when "orders"
-      @customers = @customers.sort_by { |c| c.orders.count }.reverse
+      @customers = @customers.reorder(nil).order(orders_count: :desc)
     when "recent"
-      @customers = @customers.sort_by { |c| c.orders.maximum(:ordered_at) || Time.at(0) }.reverse
+      @customers = @customers.reorder(nil).joins(:orders).order("orders.ordered_at DESC")
     end
   end
 
