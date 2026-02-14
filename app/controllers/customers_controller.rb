@@ -1,7 +1,7 @@
 class CustomersController < ApplicationController
   def index
     # --- UNOPTIMIZED: loads all customers, then computes stats in Ruby with N+1 ---
-    @customers = Customer.includes([ :orders ]).order(:name)
+    @customers = Customer.includes(orders: [ :order_items ]).order(:name)
 
     # --- UNOPTIMIZED: search in Ruby ---
     if params[:search].present?
