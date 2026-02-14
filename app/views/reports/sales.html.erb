@@ -6,11 +6,11 @@
   <table>
     <thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead>
     <tbody>
-      <% @daily_sales.each do |date, stats| %>
+      <% @daily_sales.each do |daily_sale| %>
         <tr>
-          <td><%= date %></td>
-          <td><%= stats[:count] %></td>
-          <td>$<%= number_with_delimiter(stats[:revenue].round(2)) %></td>
+          <td><%= daily_sale.date %></td>
+          <td><%= daily_sale.count %></td>
+          <td>$<%= number_with_delimiter(daily_sale.revenue.round(2)) %></td>
         </tr>
       <% end %>
     </tbody>

@@ -4,12 +4,24 @@ class ReportsController < ApplicationController
 
   def sales
     # --- UNOPTIMIZED: loads ALL orders and items, groups/sums in Ruby ---
-    @daily_sales = Order.all.group_by { |o| o.ordered_at.to_date }.transform_values { |orders|
-      {
-        count: orders.size,
-        revenue: orders.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }
-      }
-    }.sort.last(30).to_h
+    # Equivalent SQL:
+    # SELECT
+    #   DATE(ordered_at) AS date,
+    #   COUNT(DISTINCT orders.id) AS count,
+    #   SUM(order_items.quantity * order_items.unit_price) AS revenue
+    # FROM orders
+    # JOIN order_items ON order_items.order_id = orders.id
+    # GROUP BY DATE(ordered_at)
+    # ORDER BY DATE(ordered_at) DESC
+    @daily_sales = Order.joins(:order_items)
+                        .group("DATE(ordered_at)")
+                        .order("DATE(ordered_at) DESC")
+                        .limit(30)
+                        .select(
+                          "DATE(ordered_at) AS date",
+                          "COUNT(DISTINCT orders.id) AS count",
+                          "SUM(order_items.quantity * order_items.unit_price) AS revenue"
+                        )
 
     # --- UNOPTIMIZED: top selling products computed in Ruby with N+1 ---
     @top_selling = Product.all.map { |product|
@@ -46,7 +58,7 @@ class ReportsController < ApplicationController
       total_sold = product.order_items.sum(&:quantity)
       revenue = product.order_items.sum { |item| item.quantity * item.unit_price }
       review_count = product.reviews.count
-      avg_rating = product.reviews.map(&:rating).sum.to_f / [review_count, 1].max
+      avg_rating = product.reviews.map(&:rating).sum.to_f / [ review_count, 1 ].max
       {
         product: product,
         category: product.category.name,
