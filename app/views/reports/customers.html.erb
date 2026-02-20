@@ -9,12 +9,12 @@
       <% @customer_stats.first(50).each_with_index do |stats, i| %>
         <tr>
           <td><%= i + 1 %></td>
-          <td><a href="/customers/<%= stats[:customer].id %>"><%= stats[:customer].name %></a></td>
-          <td><%= stats[:total_orders] %></td>
-          <td><%= stats[:total_items] %></td>
-          <td>$<%= number_with_delimiter(stats[:average_order].round(2)) %></td>
-          <td>$<%= number_with_delimiter(stats[:total_spent].round(2)) %></td>
-          <td><%= stats[:last_order]&.strftime("%b %d, %Y") || "N/A" %></td>
+          <td><a href="/customers/<%= stats.id %>"><%= stats.name %></a></td>
+          <td><%= stats.total_orders %></td>
+          <td><%= stats.total_items %></td>
+          <td>$<%= number_with_delimiter(stats.average_order.round(2)) %></td>
+          <td>$<%= number_with_delimiter(stats.total_spent.round(2)) %></td>
+          <td><%= stats.last_order&.strftime("%b %d, %Y") || "N/A" %></td>
         </tr>
       <% end %>
     </tbody>

@@ -38,23 +38,40 @@ class ReportsController < ApplicationController
 
   def customers
     # --- UNOPTIMIZED: customer report with heavy N+1 ---
-    @customer_stats = Customer.all.map { |customer|
-      orders = customer.orders
-      items = orders.flat_map(&:order_items)
-      total_spent = items.sum { |item| item.quantity * item.unit_price }
-      {
-        customer: customer,
-        total_orders: orders.size,
-        total_spent: total_spent,
-        average_order: orders.size > 0 ? total_spent / orders.size : 0,
-        last_order: orders.map(&:ordered_at).max,
-        total_items: items.sum(&:quantity)
-      }
-    }.sort_by { |s| -s[:total_spent] }
+    # Equivalent SQL:
+    # SELECT
+    #   customers.*,
+    #   COUNT(DISTINCT orders.id) AS total_orders,
+    #   SUM(order_items.quantity * order_items.unit_price) AS total_spent,
+    #   SUM(order_items.quantity) AS total_items,
+    #   MAX(orders.ordered_at) AS last_order,
+    #   SUM(order_items.quantity * order_items.unit_price) / COUNT(DISTINCT orders.id) AS average_order
+    # FROM customers
+    # JOIN orders ON orders.customer_id = customers.id
+    # JOIN order_items ON order_items.order_id = orders.id
+    # GROUP BY customers.id
+    # ORDER BY total_spent DESC;
+    @customer_stats = Customer.joins(orders: :order_items)
+                              .select(
+                                "customers.*",
+                                "COUNT(DISTINCT orders.id) AS total_orders",
+                                "SUM(order_items.quantity * order_items.unit_price) AS total_spent",
+                                "SUM(order_items.quantity) AS total_items",
+                                "MAX(orders.ordered_at) AS last_order",
+                                "SUM(order_items.quantity * order_items.unit_price) / COUNT(DISTINCT orders.id) AS average_order"
+                              )
+                              .group("customers.id")
+                              .order("total_spent DESC")
 
     # --- UNOPTIMIZED: customer geography stats in Ruby ---
-    @customers_by_country = Customer.all.group_by(&:country).transform_values(&:count).sort_by { |_, v| -v }
-    @customers_by_city = Customer.all.group_by(&:city).transform_values(&:count).sort_by { |_, v| -v }.first(10)
+    # Equivalent SQL query:
+    # SELECT country, COUNT(*) AS count
+    # FROM customers
+    # GROUP BY country
+    # ORDER BY count DESC;
+    @customers_by_country = Customer.group(:country).order("count_all DESC").count
+
+    @customers_by_city = Customer.group(:city).order("count_all DESC").limit(10).count
   end
 
   def inventory
