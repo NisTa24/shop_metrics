@@ -93,17 +93,13 @@ class ReportsController < ApplicationController
     # --- UNOPTIMIZED: sorting in Ruby ---
     case params[:sort]
     when "stock_asc"
-      # @inventory_stats.sort_by! { |s| s[:stock] }
-      @inventory_stats.order("products.stock_quantity ASC")
+      @inventory_stats = @inventory_stats.order("products.stock_quantity ASC")
     when "sold_desc"
-      # @inventory_stats.sort_by! { |s| -s[:sold] }
-      @inventory_stats.order("sold DESC")
+      @inventory_stats = @inventory_stats.order("sold DESC")
     when "revenue_desc"
-      # @inventory_stats.sort_by! { |s| -s[:revenue] }
-      @inventory_stats.order("revenue DESC")
+      @inventory_stats = @inventory_stats.order("revenue DESC")
     else
-      # @inventory_stats.sort_by! { |s| s[:product].name }
-      @inventory_stats.order("products.name ASC")
+      @inventory_stats = @inventory_stats.order("products.name ASC")
     end
 
     # --- UNOPTIMIZED: out of stock separate query ---
