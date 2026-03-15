@@ -61,7 +61,7 @@
           <tr>
             <td><a href="/customers/<%= customer.id %>"><%= customer.name %></a></td>
             <td>$<%= number_with_delimiter(customer.total_spent.round(2)) %></td>
-            <td><%= customer.orders.count %></td>
+            <td><%= customer.order_count %></td>
           </tr>
         <% end %>
       </tbody>

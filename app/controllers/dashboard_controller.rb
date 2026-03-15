@@ -28,7 +28,8 @@ class DashboardController < ApplicationController
     @top_customers = Customer.joins(orders: :order_items)
                              .select(
                                "customers.*",
-                               "SUM(order_items.quantity * order_items.unit_price) AS total_spent"
+                               "SUM(order_items.quantity * order_items.unit_price) AS total_spent",
+                               "COUNT(DISTINCT orders.id) order_count"
                              )
                              .group("customers.id")
                              .order("total_spent DESC")
