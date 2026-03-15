@@ -76,36 +76,53 @@ class ReportsController < ApplicationController
 
   def inventory
     # --- UNOPTIMIZED: loads all products and computes stats in Ruby with N+1 ---
-    @inventory_stats = Product.all.map { |product|
-      total_sold = product.order_items.sum(&:quantity)
-      revenue = product.order_items.sum { |item| item.quantity * item.unit_price }
-      review_count = product.reviews.count
-      avg_rating = product.reviews.map(&:rating).sum.to_f / [ review_count, 1 ].max
-      {
-        product: product,
-        category: product.category.name,
-        stock: product.stock_quantity,
-        sold: total_sold,
-        revenue: revenue,
-        review_count: review_count,
-        avg_rating: avg_rating.round(1)
-      }
-    }
+    # @inventory_stats = Product.all.map { |product|
+    #   total_sold = product.order_items.sum(&:quantity)
+    #   revenue = product.order_items.sum { |item| item.quantity * item.unit_price }
+    #   review_count = product.reviews.count
+    #   avg_rating = product.reviews.map(&:rating).sum.to_f / [ review_count, 1 ].max
+    #   {
+    #     product: product,
+    #     category: product.category.name,
+    #     stock: product.stock_quantity,
+    #     sold: total_sold,
+    #     revenue: revenue,
+    #     review_count: review_count,
+    #     avg_rating: avg_rating.round(1)
+    #   }
+    # }
+
+    @inventory_stats = Product.joins(:order_items, :reviews, :category)
+                              .select(
+                                "products.*",
+                                "products.stock_quantity AS stock",
+                                "SUM(order_items.quantity) AS sold",
+                                "SUM(order_items.quantity * order_items.unit_price) AS revenue",
+                                "COUNT(DISTINCT reviews.id) AS review_count",
+                                "categories.name AS category",
+                                "SUM(reviews.rating) / COUNT(DISTINCT reviews.id) AS avg_rating"
+                              )
+                              .group("products.id")
+                              .group("categories.name")
 
     # --- UNOPTIMIZED: sorting in Ruby ---
     case params[:sort]
     when "stock_asc"
-      @inventory_stats.sort_by! { |s| s[:stock] }
+      # @inventory_stats.sort_by! { |s| s[:stock] }
+      @inventory_stats.order("products.stock_quantity ASC")
     when "sold_desc"
-      @inventory_stats.sort_by! { |s| -s[:sold] }
+      # @inventory_stats.sort_by! { |s| -s[:sold] }
+      @inventory_stats.order("sold DESC")
     when "revenue_desc"
-      @inventory_stats.sort_by! { |s| -s[:revenue] }
+      # @inventory_stats.sort_by! { |s| -s[:revenue] }
+      @inventory_stats.order("revenue DESC")
     else
-      @inventory_stats.sort_by! { |s| s[:product].name }
+      # @inventory_stats.sort_by! { |s| s[:product].name }
+      @inventory_stats.order("products.name ASC")
     end
 
     # --- UNOPTIMIZED: out of stock separate query ---
-    @out_of_stock = Product.all.select { |p| p.stock_quantity == 0 }
-    @low_stock = Product.all.select { |p| p.stock_quantity.between?(1, 9) }
+    @out_of_stock = Product.where(stock_quantity: 0)
+    @low_stock = Product.where(stock_quantity: 1..9)
   end
 end
