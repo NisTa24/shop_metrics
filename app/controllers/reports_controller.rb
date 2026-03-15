@@ -87,8 +87,7 @@ class ReportsController < ApplicationController
                                 "categories.name AS category_name",
                                 "SUM(reviews.rating) / COUNT(DISTINCT reviews.id) AS avg_rating"
                               )
-                              .group("products.id")
-                              .group("categories.name")
+                              .group("products.id", "categories.name")
 
     # --- UNOPTIMIZED: sorting in Ruby ---
     case params[:sort]
