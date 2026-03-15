@@ -54,6 +54,6 @@ class DashboardController < ApplicationController
                                .order("revenue DESC")
                                .map { |row| [ row.name, row.revenue ] }.to_h
 
-    @low_stock_products = Product.where("stock_quantity < 10").order("stock_quantity ASC").limit(10)
+    @low_stock_products = Product.includes([ :category ]).where("stock_quantity < 10").order("stock_quantity ASC").limit(10)
   end
 end
