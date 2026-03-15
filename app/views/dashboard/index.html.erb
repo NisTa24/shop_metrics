@@ -60,7 +60,7 @@
         <% @top_customers.each do |customer| %>
           <tr>
             <td><a href="/customers/<%= customer.id %>"><%= customer.name %></a></td>
-            <td>$<%= number_with_delimiter(customer.orders.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
+            <td>$<%= number_with_delimiter(customer.total_spent.round(2)) %></td>
             <td><%= customer.orders.count %></td>
           </tr>
         <% end %>
