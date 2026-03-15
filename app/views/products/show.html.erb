@@ -37,7 +37,6 @@
   <table>
     <thead><tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
     <tbody>
-      <%# UNOPTIMIZED: N+1 - accessing customer for each review %>
       <% @reviews.each do |review| %>
         <tr>
           <td><a href="/customers/<%= review.customer_id %>"><%= review.customer.name %></a></td>
@@ -55,7 +54,6 @@
   <table>
     <thead><tr><th>Name</th><th>Price</th><th>Rating</th></tr></thead>
     <tbody>
-      <%# UNOPTIMIZED: N+1 on reviews for each related product %>
       <% @related_products.each do |product| %>
         <tr>
           <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>

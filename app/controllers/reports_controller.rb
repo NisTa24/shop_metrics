@@ -22,7 +22,6 @@ class ReportsController < ApplicationController
                           "SUM(order_items.quantity * order_items.unit_price) AS revenue"
                         )
 
-    # --- UNOPTIMIZED: top selling products computed in Ruby with N+1 ---
     @top_selling = Product.joins(:order_items)
                           .includes([ :category ])
                           .select(
@@ -95,7 +94,6 @@ class ReportsController < ApplicationController
       @inventory_stats = @inventory_stats.order("products.name ASC")
     end
 
-    # --- UNOPTIMIZED: out of stock separate query ---
     scope = Product.includes([ :category ])
     @out_of_stock = scope.where(stock_quantity: 0)
     @low_stock = scope.where(stock_quantity: 1..9)

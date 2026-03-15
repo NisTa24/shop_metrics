@@ -22,7 +22,6 @@
   <table>
     <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
     <tbody>
-      <%# UNOPTIMIZED: N+1 on category for each product %>
       <% @top_selling.each_with_index do |entry, i| %>
         <tr>
           <td><%= i + 1 %></td>

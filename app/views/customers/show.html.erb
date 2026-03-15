@@ -41,7 +41,6 @@
   <table>
     <thead><tr><th>Order</th><th>Status</th><th>Date</th><th>Items</th><th>Total</th></tr></thead>
     <tbody>
-      <%# UNOPTIMIZED: N+1 on order_items and product for each order %>
       <% @orders.each do |order| %>
         <tr>
           <td><a href="/orders/<%= order.id %>">#<%= order.id %></a></td>

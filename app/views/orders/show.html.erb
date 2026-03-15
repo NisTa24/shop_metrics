@@ -24,7 +24,6 @@
   <table>
     <thead><tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Subtotal</th></tr></thead>
     <tbody>
-      <%# UNOPTIMIZED: N+1 on product for each order item %>
       <% @order_items.each do |item| %>
         <tr>
           <td><a href="/products/<%= item.product_id %>"><%= item.product.name %></a></td>
