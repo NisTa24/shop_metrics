@@ -3,7 +3,6 @@ class ReportsController < ApplicationController
   end
 
   def sales
-    # --- UNOPTIMIZED: loads ALL orders and items, groups/sums in Ruby ---
     # Equivalent SQL:
     # SELECT
     #   DATE(ordered_at) AS date,
@@ -37,7 +36,6 @@ class ReportsController < ApplicationController
   end
 
   def customers
-    # --- UNOPTIMIZED: customer report with heavy N+1 ---
     # Equivalent SQL:
     # SELECT
     #   customers.*,
@@ -63,7 +61,6 @@ class ReportsController < ApplicationController
                               .group("customers.id")
                               .order("total_spent DESC")
 
-    # --- UNOPTIMIZED: customer geography stats in Ruby ---
     # Equivalent SQL query:
     # SELECT country, COUNT(*) AS count
     # FROM customers
@@ -75,8 +72,6 @@ class ReportsController < ApplicationController
   end
 
   def inventory
-    # --- UNOPTIMIZED: loads all products and computes stats in Ruby with N+1 ---
-
     @inventory_stats = Product.joins(:order_items, :reviews, :category)
                               .select(
                                 "products.*",
@@ -89,7 +84,6 @@ class ReportsController < ApplicationController
                               )
                               .group("products.id", "categories.name")
 
-    # --- UNOPTIMIZED: sorting in Ruby ---
     case params[:sort]
     when "stock_asc"
       @inventory_stats = @inventory_stats.order("products.stock_quantity ASC")

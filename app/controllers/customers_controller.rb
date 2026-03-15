@@ -1,15 +1,12 @@
 class CustomersController < ApplicationController
   def index
-    # --- UNOPTIMIZED: loads all customers, then computes stats in Ruby with N+1 ---
     @customers = Customer.includes(orders: [ :order_items ]).order(:name)
 
-    # --- UNOPTIMIZED: search in Ruby ---
     if params[:search].present?
       search_term = params[:search].downcase
       @customers = @customers.where("LOWER(name) LIKE ?", "%#{search_term}%")
     end
 
-    # --- UNOPTIMIZED: sorting by computed values in Ruby with N+1 ---
     case params[:sort]
     when "spending"
       # This query is equilvalent to:
@@ -42,18 +39,14 @@ class CustomersController < ApplicationController
   def show
     @customer = Customer.find(params[:id])
 
-    # --- UNOPTIMIZED: N+1 for orders and their items ---
     @orders = @customer.orders.includes([ :order_items ]).order(ordered_at: :desc)
 
-    # --- UNOPTIMIZED: calculates all stats in Ruby ---
     @total_spent = @orders.joins(:order_items).sum("order_items.quantity * order_items.unit_price")
     @total_orders = @orders.count
     @average_order_value = @total_orders > 0 ? @total_spent / @total_orders : 0
 
-    # --- UNOPTIMIZED: loads all reviews separately ---
     @reviews = @customer.reviews
 
-    # --- UNOPTIMIZED: finds favorite category by loading everything into Ruby ---
     # Equivalent SQL query:
     # SELECT categories.name FROM categories
     #   INNER JOIN products ON products.category_id = categories.id
@@ -71,7 +64,6 @@ class CustomersController < ApplicationController
                                  .limit(1)
                                  .pick("categories.name") || "N/A"
 
-    # --- UNOPTIMIZED: monthly spending calculated in Ruby ---
     # Equivalent SQL query:
     # SELECT TO_CHAR(orders.ordered_at, 'YYYY-MM') AS month,
     # SUM(order_items.quantity * order_items.unit_price) AS total_spending
