@@ -77,13 +77,12 @@ class ReportsController < ApplicationController
   def inventory
     # --- UNOPTIMIZED: loads all products and computes stats in Ruby with N+1 ---
 
-
     @inventory_stats = Product.joins(:order_items, :reviews, :category)
                               .select(
                                 "products.*",
                                 "products.stock_quantity AS stock",
-                                "SUM(order_items.quantity) AS sold",
-                                "SUM(order_items.quantity * order_items.unit_price) AS revenue",
+                                "(SELECT SUM(order_items.quantity) FROM order_items WHERE order_items.product_id = products.id) AS sold",
+                                "(SELECT SUM(order_items.quantity * order_items.unit_price) FROM order_items WHERE order_items.product_id = products.id) AS revenue",
                                 "COUNT(DISTINCT reviews.id) AS review_count",
                                 "categories.name AS category_name",
                                 "SUM(reviews.rating) / COUNT(DISTINCT reviews.id) AS avg_rating"
