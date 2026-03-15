@@ -25,7 +25,7 @@
       <% @inventory_stats.each do |stats| %>
         <tr>
           <td><a href="/products/<%= stats.id %>"><%= stats.name %></a></td>
-          <td><%= stats.category %></td>
+          <td><%= stats.category_name %></td>
           <td style="color: <%= stats.stock == 0 ? 'red' : stats.stock < 10 ? 'orange' : 'inherit' %>;"><%= stats.stock %></td>
           <td><%= stats.sold %></td>
           <td>$<%= number_with_delimiter(stats.revenue.round(2)) %></td>
