@@ -14,9 +14,14 @@ class DashboardController < ApplicationController
 
     # Loads all products, then for each product loads all order_items
     # For each category, get the top 10 products by total_revenue
-    @top_products = Product.includes([ :category ]).joins(:order_items)
-                          .order(Arel.sql("SUM(order_items.quantity * order_items.unit_price) DESC"))
+    @top_products = Product.includes([ :category ])
+                          .joins(:order_items)
+                          .select(
+                            "products.*",
+                            "SUM(order_items.quantity * order_items.unit_price) AS total_revenue"
+                          )
                           .group("products.id")
+                          .order("total_revenue DESC")
                           .limit(10)
 
     # Loads all customers, then for each loads orders, then for each order loads items

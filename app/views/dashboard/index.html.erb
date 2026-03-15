@@ -44,7 +44,7 @@
           <tr>
             <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>
             <td><%= product.category.name %></td>
-            <td>$<%= number_with_delimiter(product.order_items.sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
+            <td>$<%= number_with_delimiter(product.total_revenue.round(2)) %></td>
           </tr>
         <% end %>
       </tbody>
