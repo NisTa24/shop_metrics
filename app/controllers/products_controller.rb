@@ -15,9 +15,9 @@ class ProductsController < ApplicationController
 
     case params[:sort]
     when "price_asc"
-      @products = @products.order(price: :asc)
+      @products = @products.reorder(nil).order(price: :asc)
     when "price_desc"
-      @products = @products.order(price: :desc)
+      @products = @products.reorder(nil).order(price: :desc)
     when "rating"
       # Using NULLS LAST explicitly places all NULL values at the end of the result set,
       # regardless of ascending/descending order:
