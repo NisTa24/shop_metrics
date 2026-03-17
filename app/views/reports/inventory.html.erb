@@ -24,13 +24,13 @@
     <tbody>
       <% @inventory_stats.each do |stats| %>
         <tr>
-          <td><a href="/products/<%= stats[:product].id %>"><%= stats[:product].name %></a></td>
-          <td><%= stats[:category] %></td>
-          <td style="color: <%= stats[:stock] == 0 ? 'red' : stats[:stock] < 10 ? 'orange' : 'inherit' %>;"><%= stats[:stock] %></td>
-          <td><%= stats[:sold] %></td>
-          <td>$<%= number_with_delimiter(stats[:revenue].round(2)) %></td>
-          <td><%= stats[:review_count] %></td>
-          <td><%= stats[:avg_rating] %> <span class="rating">&#9733;</span></td>
+          <td><a href="/products/<%= stats.id %>"><%= stats.name %></a></td>
+          <td><%= stats.category_name %></td>
+          <td style="color: <%= stats.stock == 0 ? 'red' : stats.stock < 10 ? 'orange' : 'inherit' %>;"><%= stats.stock %></td>
+          <td><%= stats.sold %></td>
+          <td>$<%= number_with_delimiter(stats.revenue.round(2)) %></td>
+          <td><%= stats.review_count %></td>
+          <td><%= stats.avg_rating %> <span class="rating">&#9733;</span></td>
         </tr>
       <% end %>
     </tbody>
@@ -43,7 +43,6 @@
   <table>
     <thead><tr><th>Product</th><th>Category</th><th>Price</th></tr></thead>
     <tbody>
-      <%# UNOPTIMIZED: N+1 on category %>
       <% @out_of_stock.each do |product| %>
         <tr>
           <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>

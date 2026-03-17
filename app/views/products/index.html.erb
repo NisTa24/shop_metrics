@@ -20,7 +20,6 @@
     </tr>
   </thead>
   <tbody>
-    <%# UNOPTIMIZED: N+1 queries for category, reviews, and tags on EVERY row %>
     <% @products.each do |product| %>
       <tr>
         <td><a href="/products/<%= product.id %>"><%= product.name %></a></td>

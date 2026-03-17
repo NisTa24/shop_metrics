@@ -11,11 +11,10 @@
     </tr>
   </thead>
   <tbody>
-    <%# UNOPTIMIZED: N+1 loading products, order_items, reviews for every category %>
     <% @categories.each do |category| %>
       <tr>
         <td><a href="/categories/<%= category.id %>"><%= category.name %></a></td>
-        <td><%= category.products.count %></td>
+        <td><%= category.products_count %></td>
         <td>$<%= number_with_delimiter((category.products.map(&:price).sum / [category.products.size, 1].max).round(2)) %></td>
         <td>$<%= number_with_delimiter(category.products.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
         <td>

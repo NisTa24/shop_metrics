@@ -18,13 +18,12 @@
     </tr>
   </thead>
   <tbody>
-    <%# UNOPTIMIZED: N+1 for orders and order_items on every customer row %>
     <% @customers.each do |customer| %>
       <tr>
         <td><a href="/customers/<%= customer.id %>"><%= customer.name %></a></td>
         <td><%= customer.email %></td>
         <td><%= [customer.city, customer.state, customer.country].compact.join(", ") %></td>
-        <td><%= customer.orders.count %></td>
+        <td><%= customer.orders_count %></td>
         <td>$<%= number_with_delimiter(customer.orders.flat_map(&:order_items).sum { |item| item.quantity * item.unit_price }.round(2)) %></td>
         <td><%= customer.joined_at.strftime("%b %d, %Y") %></td>
       </tr>
