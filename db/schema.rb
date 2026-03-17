@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_17_102315) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,6 +32,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
     t.integer "orders_count", default: 0, null: false
     t.string "state"
     t.datetime "updated_at", null: false
+    t.index ["city"], name: "index_customers_on_city"
+    t.index ["country"], name: "index_customers_on_country"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -41,6 +43,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
     t.integer "quantity"
     t.decimal "unit_price"
     t.datetime "updated_at", null: false
+    t.index ["order_id", "product_id"], name: "index_order_items_on_order_id_and_product_id"
+    t.index ["order_id"], name: "index_order_items_on_order_id"
+    t.index ["product_id"], name: "index_order_items_on_product_id"
   end
 
   create_table "orders", force: :cascade do |t|
@@ -49,6 +54,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
     t.datetime "ordered_at"
     t.string "status"
     t.datetime "updated_at", null: false
+    t.index ["customer_id", "ordered_at"], name: "index_orders_on_customer_id_and_ordered_at"
+    t.index ["customer_id"], name: "index_orders_on_customer_id"
+    t.index ["ordered_at"], name: "index_orders_on_ordered_at"
+    t.index ["status", "ordered_at"], name: "index_orders_on_status_and_ordered_at"
+    t.index ["status"], name: "index_orders_on_status"
   end
 
   create_table "product_tags", force: :cascade do |t|
@@ -56,6 +66,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
     t.bigint "product_id", null: false
     t.bigint "tag_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["product_id", "tag_id"], name: "index_product_tags_on_product_id_and_tag_id", unique: true
+    t.index ["product_id"], name: "index_product_tags_on_product_id"
+    t.index ["tag_id"], name: "index_product_tags_on_tag_id"
   end
 
   create_table "products", force: :cascade do |t|
@@ -65,6 +78,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
     t.decimal "price"
     t.integer "stock_quantity"
     t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_products_on_category_id"
+    t.index ["price"], name: "index_products_on_price"
+    t.index ["stock_quantity"], name: "index_products_on_stock_quantity"
   end
 
   create_table "reviews", force: :cascade do |t|
@@ -74,6 +90,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_135152) do
     t.bigint "product_id", null: false
     t.integer "rating"
     t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_reviews_on_customer_id"
+    t.index ["product_id"], name: "index_reviews_on_product_id"
   end
 
   create_table "tags", force: :cascade do |t|
